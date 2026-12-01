@@ -16,9 +16,10 @@ Two Ubuntu machines serve Ollama models to mkpro on the MacBook. All traffic goe
 | Ollama | 0.40.3 | 0.40.11 |
 | Role | All mkpro agents | Embeddings only (later improvement) |
 | Model in use | `qwen3:14b` (9.3 GB), ~2.5 tokens/s | `nomic-embed-text` (0.3 GB) |
-| SSH type | Tailscale SSH | OpenSSH with key |
+| SSH type | Tailscale SSH | Tailscale SSH over the Tailscale IP (seen Dec 1, 2026); OpenSSH with key on the LAN |
 | Admin user | `tva-pd` | `tvadev01` |
 | Restricted user | `aiuser` | `aiuser` |
+| Client users | | `primehealth` (Tailscale only) |
 
 tvadev runs a 7B model at only 0.28 tokens/s because its CPU lacks AVX2, so it does not serve chat models.
 
@@ -69,12 +70,15 @@ Optional on H81: `sudo ufw delete allow 3389/tcp` limits Remote Desktop to Tails
 | `tva-pd` | H81 | Tailscale SSH | Full (password) |
 | `tvadev01` | tvadev | SSH key | Full (password) |
 | `aiuser` | Both | H81: Tailscale SSH; tvadev: SSH key | Limited, no password (below) |
+| `primehealth` | tvadev | Tailscale SSH only; needs a tailnet `ssh` rule | None |
 
 `aiuser` is for automated and AI-assisted work. It is not in the `sudo` group. Its only passwordless sudo rule, in `/etc/sudoers.d/aiuser-ollama` on each server:
 
 ```
 aiuser ALL=(root) NOPASSWD: /usr/bin/systemctl restart ollama, /usr/bin/systemctl status ollama, /usr/bin/journalctl -u ollama *, /usr/sbin/ufw status *
 ```
+
+`primehealth` (added Dec 1, 2026) is a client user. It is not in the `sudo` group and has no sudo rules. Logins to the Tailscale IP are handled by Tailscale SSH, not OpenSSH. Who may log in as `primehealth` is set by the tailnet policy's `ssh` rules, and no password is asked to log in. The account was created with an expired temporary password, so the first login asks for it and then for a new one; after that, the password is only used for things like `passwd`. A `Match` block at the end of `/etc/ssh/sshd_config` (between `# BEGIN primehealth` and `# END primehealth`) turns off every OpenSSH login method for `primehealth` from non-Tailscale addresses, so the LAN can't be used as a way in.
 
 Commands must match exactly: `sudo systemctl status ollama` works, `sudo systemctl status ollama --no-pager` does not. `ufw status` needs an argument, such as `sudo ufw status verbose`.
 
@@ -98,6 +102,7 @@ ssh aiuser@100.114.88.64      # restricted
 # tvadev
 ssh tvadev01@100.101.103.63   # admin
 ssh aiuser@100.101.103.63     # restricted
+ssh primehealth@100.101.103.63  # client, Tailscale only
 ```
 
 Optional shortcuts in `~/.ssh/config` on the Mac:
