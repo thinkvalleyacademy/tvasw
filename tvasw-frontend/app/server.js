@@ -104,8 +104,15 @@ const DATA_FILE = path.join(DATA_DIR, 'queries.json');
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
+// Write to a temporary file first, so a crash mid-write can't corrupt the saved queries
+function saveQueries(data) {
+  const tmp = `${DATA_FILE}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
+  fs.renameSync(tmp, DATA_FILE);
+}
+
 if (!fs.existsSync(DATA_FILE)) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify([], null, 2));
+  saveQueries([]);
 }
 
 // Save query
@@ -129,7 +136,7 @@ app.post('/send', rateLimit(5, 10 * 60 * 1000), (req, res) => {
   try {
     const data = JSON.parse(fs.readFileSync(DATA_FILE));
     data.push(newEntry);
-    fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+    saveQueries(data);
     res.send('Query submitted successfully!');
   } catch (err) {
     console.error(err);
