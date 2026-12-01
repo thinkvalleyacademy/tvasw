@@ -15,8 +15,14 @@ app.use((req, res, next) => {
   if (req.get('X-Forwarded-Proto') && !req.secure) {
     const host = req.get('Host') || '';
     if (!/^(www\.)?thinkvalleysoftwares\.in$/i.test(host)) return res.status(403).send('HTTPS required');
-    return res.redirect(308, `https://${host}${req.originalUrl}`);
+    return res.redirect(308, `https://thinkvalleysoftwares.in${req.originalUrl}`);
   }
+  // One address per page for search engines: no www, no /index.html
+  if (req.secure && /^www\./i.test(req.get('Host') || '')) {
+    return res.redirect(301, `https://thinkvalleysoftwares.in${req.originalUrl}`);
+  }
+  if (req.path === '/index.html') return res.redirect(301, '/');
+  if (/^\/(admin|api)(\/|$)/.test(req.path)) res.set('X-Robots-Tag', 'noindex, nofollow');
   if (req.secure) res.set('Strict-Transport-Security', 'max-age=2592000');
   res.set({
     'X-Content-Type-Options': 'nosniff',
@@ -89,7 +95,13 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // ✅ Serve frontend (CORRECT PATH)
-app.use(express.static(path.join(__dirname, '../public')));
+app.use(express.static(path.join(__dirname, '../public'), {
+  setHeaders: (res, file) => {
+    // Script and style links carry a version, so they can be cached for a year
+    if (res.req.query.v) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    else if (/\.(png|svg|ico)$/.test(file)) res.set('Cache-Control', 'public, max-age=604800');
+  }
+}));
 
 // Root route
 app.get('/', (req, res) => {

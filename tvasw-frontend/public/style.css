@@ -373,6 +373,7 @@ img {
   color: rgba(255, 255, 255, 0.9);
 }
 
+.section-header h1,
 .section-header h2 {
   font-size: clamp(1.75rem, 4vw, 2.5rem);
   font-weight: 800;
@@ -1564,6 +1565,7 @@ img {
     margin-bottom: 28px;
   }
 
+  .section-header h1,
   .section-header h2 {
     font-size: 1.5rem;
   }
