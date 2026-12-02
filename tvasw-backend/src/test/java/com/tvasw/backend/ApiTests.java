@@ -196,4 +196,24 @@ class ApiTests {
         }
         assertEquals(429, status);
     }
+
+    @Test
+    void websiteChatIsPublicAndValidated() throws Exception {
+        when(gemini.generate(anyString())).thenReturn(" We build custom software. ");
+        var history = java.util.List.of(Map.of("role", "user", "text", "What do you do?"));
+        MockHttpServletResponse r = send(post("/api/public/chat"), null, Map.of("messages", history));
+        assertEquals(200, r.getStatus());
+        assertEquals("We build custom software.", tree(r).get("reply").asText());
+
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(gemini, atLeastOnce()).generate(prompt.capture());
+        assertTrue(prompt.getValue().contains("Visitor: What do you do?"));
+
+        var botLast = java.util.List.of(Map.of("role", "bot", "text", "Hi"));
+        assertEquals(400, send(post("/api/public/chat"), null, Map.of("messages", botLast)).getStatus());
+        var badRole = java.util.List.of(Map.of("role", "system", "text", "x"));
+        assertEquals(400, send(post("/api/public/chat"), null, Map.of("messages", badRole)).getStatus());
+        var tooLong = java.util.List.of(Map.of("role", "user", "text", "x".repeat(1001)));
+        assertEquals(400, send(post("/api/public/chat"), null, Map.of("messages", tooLong)).getStatus());
+    }
 }
