@@ -12,7 +12,7 @@ scp -q "$ROOT/tvasw-backend/target/backend-0.0.1-SNAPSHOT.jar" "$SERVER:apps/tva
 scp -q "$ROOT"/tvasw-frontend/app/{server.js,package.json,package-lock.json} "$SERVER:apps/tvasw/frontend/app/"
 scp -qr "$ROOT/tvasw-frontend/public" "$SERVER:apps/tvasw/frontend/"
 scp -q "$ROOT"/deploy/h81/*.service "$ROOT"/deploy/h81/*.timer "$SERVER:.config/systemd/user/"
-scp -q "$ROOT/deploy/h81/backup.sh" "$SERVER:apps/tvasw/"
+scp -q "$ROOT"/deploy/h81/{backup.sh,metrics.sh} "$SERVER:apps/tvasw/"
 
 ssh "$SERVER" bash -s <<'REMOTE'
 set -euo pipefail
@@ -54,6 +54,11 @@ if ! grep -q '^TVASW_APP_ADMINTOKEN=' backend.env || ! grep -q '^ADMIN_API_TOKEN
   done
 fi
 
+# Health and metrics on a separate port for Prometheus on tvadev (ufw allows it on Tailscale only)
+if ! grep -q '^MANAGEMENT_SERVER_PORT=' backend.env; then
+  printf 'MANAGEMENT_SERVER_PORT=9464\nMANAGEMENT_SERVER_ADDRESS=0.0.0.0\n' >> backend.env
+fi
+
 # Version script and style links, so browsers don't keep old copies after a deploy
 VERSION=$(cat frontend/public/*.js frontend/public/*.css | sha256sum | cut -c1-10)
 sed -i -E "s#(src|href)=\"(/?[a-z]+\.(js|css))\"#\1=\"\2?v=$VERSION\"#g" frontend/public/*.html
@@ -62,7 +67,7 @@ sed -i -E "s#(src|href)=\"(/?[a-z]+\.(js|css))\"#\1=\"\2?v=$VERSION\"#g" fronten
 mv backend.jar.new backend.jar
 systemctl --user daemon-reload
 systemctl --user enable -q tvasw-backend tvasw-frontend
-systemctl --user enable -q --now tvasw-backup.timer
+systemctl --user enable -q --now tvasw-backup.timer tvasw-metrics.timer
 systemctl --user restart tvasw-backend tvasw-frontend
 
 BIND_IP=$(sed -n 's/^HOST=//p' frontend.env)

@@ -1,8 +1,12 @@
 package com.tvasw.backend.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -30,8 +34,16 @@ public class GeminiClient {
     private String apiKey;
 
     private final RestTemplate rest;
+    private final MeterRegistry meters;
 
     public GeminiClient() {
+        this(new SimpleMeterRegistry());
+    }
+
+    // Counts calls by outcome (ok, rate_limited, error, unavailable) for monitoring
+    @Autowired
+    public GeminiClient(MeterRegistry meters) {
+        this.meters = meters;
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(10));
         factory.setReadTimeout(Duration.ofSeconds(90));
@@ -62,24 +74,33 @@ public class GeminiClient {
 
         HttpEntity<Map<String, Object>> request = new HttpEntity<>(payload, headers);
 
-        JsonNode body;
+        Timer.Sample sample = Timer.start(meters);
+        String outcome = "error";
         try {
-            body = post(request);
-        } catch (RestClientResponseException ex) {
-            log.error("Gemini returned {}: {}", ex.getStatusCode(), ex.getResponseBodyAsString());
-            HttpStatus status = ex.getStatusCode().value() == 429 ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.BAD_GATEWAY;
-            throw new ResponseStatusException(status, "AI service error");
-        } catch (RestClientException ex) {
-            log.error("Gemini request failed", ex);
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "AI service unavailable");
-        }
+            JsonNode body;
+            try {
+                body = post(request);
+            } catch (RestClientResponseException ex) {
+                log.error("Gemini returned {}: {}", ex.getStatusCode(), ex.getResponseBodyAsString());
+                boolean limited = ex.getStatusCode().value() == 429;
+                outcome = limited ? "rate_limited" : "error";
+                throw new ResponseStatusException(limited ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.BAD_GATEWAY, "AI service error");
+            } catch (RestClientException ex) {
+                log.error("Gemini request failed", ex);
+                outcome = "unavailable";
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "AI service unavailable");
+            }
 
-        String text = extractText(body);
-        if (text.isBlank()) {
-            log.error("Gemini returned no text: {}", body);
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "AI service returned no text");
+            String text = extractText(body);
+            if (text.isBlank()) {
+                log.error("Gemini returned no text: {}", body);
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "AI service returned no text");
+            }
+            outcome = "ok";
+            return text;
+        } finally {
+            sample.stop(meters.timer("tvasw.gemini.requests", "outcome", outcome));
         }
-        return text;
     }
 
     // Gemini returns 503 during short demand spikes, so retry those

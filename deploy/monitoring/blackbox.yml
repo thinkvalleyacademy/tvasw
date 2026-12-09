@@ -1,0 +1,23 @@
+modules:
+  http_2xx:
+    prober: http
+    timeout: 15s
+    http:
+      preferred_ip_protocol: ip4
+      fail_if_not_ssl: true
+      headers:
+        User-Agent: Thinkvalley-Monitor/1.0
+  http_401:
+    prober: http
+    timeout: 15s
+    http:
+      preferred_ip_protocol: ip4
+      valid_status_codes: [401]
+      fail_if_not_ssl: true
+      headers:
+        User-Agent: Thinkvalley-Monitor/1.0
+  http_2xx_plain:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
