@@ -6,6 +6,7 @@ import com.tvasw.backend.service.GeminiClient;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -25,6 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 @SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:apitests", "tvasw.limits.register-per-hour=5", "tvasw.app.admin-token=test-token"})
 @AutoConfigureMockMvc
+@AutoConfigureObservability(tracing = false)
 class ApiTests {
 
     @Autowired MockMvc mvc;
@@ -215,5 +217,16 @@ class ApiTests {
         assertEquals(400, send(post("/api/public/chat"), null, Map.of("messages", badRole)).getStatus());
         var tooLong = java.util.List.of(Map.of("role", "user", "text", "x".repeat(1001)));
         assertEquals(400, send(post("/api/public/chat"), null, Map.of("messages", tooLong)).getStatus());
+    }
+
+    @Test
+    void monitoringEndpointsRespond() throws Exception {
+        MockHttpServletResponse health = send(get("/actuator/health"), null, null);
+        assertEquals(200, health.getStatus());
+        assertTrue(health.getContentAsString().contains("UP"));
+        MockHttpServletResponse metrics = send(get("/actuator/prometheus"), null, null);
+        assertEquals(200, metrics.getStatus());
+        assertTrue(metrics.getContentAsString().contains("jvm_memory_used_bytes"));
+        assertEquals(401, send(get("/actuator/env"), null, null).getStatus());
     }
 }

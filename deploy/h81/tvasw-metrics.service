@@ -1,0 +1,6 @@
+[Unit]
+Description=TVA-SW metrics for Prometheus
+
+[Service]
+Type=oneshot
+ExecStart=%h/apps/tvasw/metrics.sh

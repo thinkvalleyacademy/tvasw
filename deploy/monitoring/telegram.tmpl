@@ -1,0 +1,3 @@
+{{ define "tg.message" }}{{ range .Alerts }}{{ if eq .Status "firing" }}{{ if eq .Labels.severity "critical" }}🔴{{ else if eq .Labels.severity "info" }}🔵{{ else }}🟠{{ end }}{{ else }}✅ Resolved:{{ end }} <b>{{ .Annotations.summary }}</b>
+{{ .Annotations.description }}
+{{ end }}{{ end }}

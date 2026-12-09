@@ -1,0 +1,68 @@
+# Prometheus on tvadev: collects metrics from every server and checks the websites.
+# To add a server: install it with install-node.sh, then add its Tailscale IP under the "node" job.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['127.0.0.1:9093']
+
+scrape_configs:
+  # Server health: CPU, memory, disk, temperature, services, website metrics (textfile)
+  - job_name: node
+    static_configs:
+      - targets: ['100.114.88.64:9100']
+        labels: {instance: h81}
+      - targets: ['127.0.0.1:9100']
+        labels: {instance: tvadev}
+
+  # Spring Boot backend of thinkvalleysoftwares.in (Actuator, Tailscale only)
+  - job_name: tvasw-backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['100.114.88.64:9464']
+        labels: {instance: h81}
+
+  # Public websites, checked from outside through Cloudflare like a visitor
+  - job_name: websites
+    metrics_path: /probe
+    params: {module: [http_2xx]}
+    static_configs:
+      - targets:
+          - https://thinkvalleysoftwares.in/
+          - https://code.thinkvalleysoftwares.in/
+          - https://dbaalld.thinkvalleysoftwares.in/
+    relabel_configs: &blackbox
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  # Website API: 401 (login needed) proves the frontend reaches the backend; 502 means the backend is down
+  - job_name: website-api
+    metrics_path: /probe
+    params: {module: [http_401]}
+    static_configs:
+      - targets: ['https://thinkvalleysoftwares.in/api/ai/projects']
+    relabel_configs: *blackbox
+
+  # Internal services over Tailscale
+  - job_name: ollama
+    metrics_path: /probe
+    params: {module: [http_2xx_plain]}
+    static_configs:
+      - targets: ['http://100.114.88.64:11434/api/tags']
+        labels: {server: h81}
+    relabel_configs: *blackbox
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ['127.0.0.1:9090']
+        labels: {instance: tvadev}
