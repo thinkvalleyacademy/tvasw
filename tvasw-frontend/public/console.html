@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Thinkvalley Console</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/console.css">
+</head>
+<body>
+  <!-- Sign in -->
+  <div id="signin" class="signin" hidden>
+    <div class="signin-card">
+      <img src="/img/logo-128.png" alt="" class="signin-logo" width="80" height="80">
+      <h1>Thinkvalley Console</h1>
+      <p class="muted">Sign in to see the servers you have access to.</p>
+      <div id="google-button" class="google-button"></div>
+      <p id="signin-error" class="alert" role="alert" hidden></p>
+      <p class="fine">Access is given by Thinkvalley. Need access?
+        <a href="https://thinkvalleysoftwares.in/#contact">Contact us</a>.</p>
+    </div>
+  </div>
+
+  <!-- Signed in -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <img src="/img/logo-128.png" alt="" width="32" height="32">
+        <span>Thinkvalley Console</span>
+      </div>
+      <nav id="tabs" class="tabs" hidden>
+        <button type="button" class="tab active" data-tab="servers">My servers</button>
+        <button type="button" class="tab" data-tab="admin">Admin</button>
+      </nav>
+      <div class="user">
+        <img id="user-picture" alt="" width="28" height="28" referrerpolicy="no-referrer" hidden>
+        <span id="user-name"></span>
+        <button type="button" id="signout" class="btn btn-ghost">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="tab-servers">
+        <div class="page-head">
+          <h2>My servers</h2>
+          <button type="button" id="refresh" class="btn btn-ghost">Refresh</button>
+        </div>
+        <div id="servers" class="cards"></div>
+        <p id="servers-empty" class="empty" hidden>No servers are assigned to your account yet.
+          Please contact Thinkvalley.</p>
+
+        <details class="help" open>
+          <summary>How to connect</summary>
+          <ol>
+            <li>Your servers are private. Install <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a>
+              and sign in with the account Thinkvalley shared the server with.</li>
+            <li>Click <strong>Open panel</strong> and log in with your server username (shown on the card) and password.</li>
+            <li>Or connect over SSH with the command on the card.</li>
+            <li>To change your server password, open <strong>Terminal</strong> in the panel and run <code>passwd</code>.</li>
+          </ol>
+          <p class="muted">"Online" means the server answered within the last 30 seconds.</p>
+        </details>
+      </section>
+
+      <section id="tab-admin" hidden>
+        <div class="page-head">
+          <h2>Servers</h2>
+        </div>
+
+        <form id="server-form" class="panel form-grid">
+          <h3 id="server-form-title">Add a server</h3>
+          <label class="wide" id="ts-pick">Pick from Tailscale
+            <select id="ts-devices"><option value="">Loading servers from Tailscale…</option></select>
+            <span class="hint" id="ts-hint">Fills in the details below. You can still type them by hand.</span>
+          </label>
+          <label>Name<input name="name" required maxlength="100" placeholder="H81 (production)"></label>
+          <label>Tailscale IP<input name="tailscaleIp" required pattern="100\.\d{1,3}\.\d{1,3}\.\d{1,3}" placeholder="100.x.x.x"></label>
+          <label>Panel port<input name="panelPort" type="number" min="1" max="65535" value="5090"></label>
+          <label class="wide">Description<input name="description" maxlength="500" placeholder="Optional"></label>
+          <div class="form-actions wide">
+            <button type="submit" class="btn btn-primary" id="server-submit">Add server</button>
+            <button type="button" class="btn btn-ghost" id="server-cancel" hidden>Cancel</button>
+          </div>
+          <p id="server-error" class="alert wide" role="alert" hidden></p>
+        </form>
+
+        <div id="admin-servers"></div>
+
+        <div class="page-head"><h2>People who signed in</h2></div>
+        <div class="panel table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Servers</th><th>Last sign-in</th></tr></thead>
+            <tbody id="admin-users"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/console.js"></script>
+</body>
+</html>

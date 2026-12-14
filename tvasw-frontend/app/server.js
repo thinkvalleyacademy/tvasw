@@ -34,6 +34,33 @@ app.use((req, res, next) => {
   next();
 });
 
+// Console (console.thinkvalleysoftwares.in): only its own page, assets and API
+const CONSOLE_HOSTS = (process.env.CONSOLE_HOSTS || 'console.thinkvalleysoftwares.in')
+  .split(',').map(h => h.trim().toLowerCase()).filter(Boolean);
+const CONSOLE_FILES = {
+  '/': 'console.html',
+  '/console.js': 'console.js',
+  '/console.css': 'console.css',
+  '/favicon.ico': 'favicon.ico',
+  '/apple-touch-icon.png': 'apple-touch-icon.png',
+  '/img/logo-128.png': 'img/logo-128.png'
+};
+app.use((req, res, next) => {
+  if (!CONSOLE_HOSTS.includes((req.get('Host') || '').toLowerCase())) return next();
+  res.set({
+    'X-Robots-Tag': 'noindex, nofollow',
+    // Google sign-in opens a popup and loads its button from accounts.google.com
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  });
+  if (req.path.startsWith('/api/console/')) return next(); // proxied to the backend below
+  const file = CONSOLE_FILES[req.path];
+  if (!file || !['GET', 'HEAD'].includes(req.method)) return res.status(404).send('Not found');
+  if (file.endsWith('.html')) res.set('Cache-Control', 'no-cache');
+  else if (req.query.v) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.sendFile(path.join(__dirname, '../public', file));
+});
+
 // Simple per-IP limiter (in memory, reset on restart)
 function rateLimit(limit, periodMs, failuresOnly = false) {
   const hits = new Map();

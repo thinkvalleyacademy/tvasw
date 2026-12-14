@@ -1,6 +1,7 @@
 package com.tvasw.backend.config;
 
 import com.tvasw.backend.repository.UserRepository;
+import com.tvasw.backend.service.ConsoleService;
 import com.tvasw.backend.service.JwtService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -25,6 +26,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService, UserRepository userRepo,
+                                           ConsoleService console,
                                            @Value("${tvasw.app.admin-token:}") String adminToken) throws Exception {
         http
             .cors(Customizer.withDefaults())
@@ -33,12 +35,16 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**", "/api/public/**", "/error").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
                 .requestMatchers("/api/internal/**").hasRole("ADMIN")
+                .requestMatchers("/api/console/auth/**").permitAll()
+                .requestMatchers("/api/console/admin/**").hasRole("CONSOLE_ADMIN")
+                .requestMatchers("/api/console/**").hasRole("CONSOLE")
                 .anyRequest().authenticated()
             )
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(new AdminTokenFilter(adminToken), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(new JwtAuthFilter(jwtService, userRepo), UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(new ConsoleAuthFilter(jwtService, console), UsernamePasswordAuthenticationFilter.class)
             .httpBasic(basic -> basic.disable())
             .formLogin(form -> form.disable());
         return http.build();
