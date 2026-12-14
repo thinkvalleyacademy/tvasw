@@ -101,3 +101,16 @@ if (contactForm) {
     handleFormSubmit(this, 'statusMessage', 'submitBtn');
   });
 }
+
+// Product catalogue filters
+(function () {
+  const chips = document.querySelectorAll('.filter-chip');
+  const cards = document.querySelectorAll('.products-grid .product-card');
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.filter;
+      chips.forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+      cards.forEach(card => { card.hidden = f !== 'all' && card.dataset.category !== f; });
+    });
+  });
+})();

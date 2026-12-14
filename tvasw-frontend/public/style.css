@@ -1778,3 +1778,134 @@ img {
   .tchat-teaser { width: auto; left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .tchat-panel, .tchat-teaser.show, .tchat-typing span { animation: none; } }
+
+/* ===== Product catalogue (filters, badges, monograms) ===== */
+.product-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: -8px 0 28px;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.filter-chip:hover { border-color: rgba(255, 255, 255, 0.5); color: var(--white); }
+.filter-chip[aria-pressed="true"] { background: var(--white); border-color: var(--white); color: var(--navy); }
+.filter-chip:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 2px; }
+.chip-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--blue-light);
+  color: var(--blue);
+  font-size: 0.75rem;
+}
+.product-card { transition: var(--transition); }
+.product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); }
+.product-card[hidden] { display: none; }
+.product-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+}
+.product-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--blue-light);
+  color: var(--blue-hover);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.is-partner .product-badge { background: #fef3c7; color: #92400e; }
+.product-mono {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  color: var(--white);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.mono-learn { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+.mono-health { background: linear-gradient(135deg, #059669, #10b981); }
+.mono-english { background: linear-gradient(135deg, #ea580c, #f59e0b); }
+.product-link {
+  margin-top: auto;
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.product-link:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) {
+  .product-card, .product-card:hover { transition: none; transform: none; }
+}
+
+/* ===== Footer columns ===== */
+.footer .footer-content {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 32px;
+  align-items: start;
+  text-align: left;
+}
+.footer-col { display: flex; flex-direction: column; gap: 2px; }
+.footer-col h4 {
+  margin-bottom: 8px;
+  color: var(--white);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.footer-col > a {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-size: 0.875rem;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  transition: var(--transition);
+}
+.footer-col > a:hover { color: var(--white); }
+.footer-tagline { margin: 10px 0 16px; color: rgba(255, 255, 255, 0.5); font-size: 0.85rem; }
+.footer-social { display: flex; gap: 10px; }
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.75);
+  transition: var(--transition);
+}
+.footer-social a:hover { background: var(--white); color: var(--navy); }
+@media (max-width: 768px) {
+  .footer .footer-content { grid-template-columns: 1fr 1fr; text-align: left; }
+  .footer-about { grid-column: 1 / -1; }
+}
+.product-note { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; color: var(--gray-500); font-size: 0.875rem; font-style: italic; }
+.partner-static:hover { border-color: var(--gray-200); box-shadow: none; }

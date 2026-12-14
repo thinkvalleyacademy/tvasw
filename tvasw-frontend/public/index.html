@@ -56,8 +56,16 @@
           "Hindi"
         ]
       },
+      "founder": {
+        "@type": "Person",
+        "name": "Mukesh Kumar",
+        "jobTitle": "Founder",
+        "sameAs": [
+          "https://www.linkedin.com/in/mukesh-kumar-10b510453/"
+        ]
+      },
       "sameAs": [
-        "https://www.linkedin.com/in/thinkvalley-softwares-10b510453/"
+        "https://www.linkedin.com/in/mukesh-kumar-10b510453/"
       ]
     },
     {
@@ -95,7 +103,6 @@
           "item": {
             "@type": "SoftwareApplication",
             "name": "DBA Software",
-            "url": "https://dbaalld.thinkvalleysoftwares.in/",
             "applicationCategory": "BusinessApplication",
             "operatingSystem": "Web browser",
             "description": "Online portal for a District Bar Association.",
@@ -114,6 +121,36 @@
             "applicationCategory": "BusinessApplication",
             "operatingSystem": "Web browser",
             "description": "Turns a software idea into requirement documents.",
+            "publisher": {
+              "@id": "https://thinkvalleysoftwares.in/#organization"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Think Valley Learn",
+            "url": "https://learn.thinkvalleysoftwares.in/",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web browser",
+            "description": "Online learning platform by Thinkvalley Softwares.",
+            "publisher": {
+              "@id": "https://thinkvalleysoftwares.in/#organization"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Dr. Ayushi HomeoCare",
+            "url": "https://drayushihomeocare.pages.dev/",
+            "applicationCategory": "HealthApplication",
+            "operatingSystem": "Web browser",
+            "description": "Online homeopathic consultations by audio or video call.",
             "publisher": {
               "@id": "https://thinkvalleysoftwares.in/#organization"
             }
@@ -170,8 +207,8 @@
           <span class="stat-label">Projects Delivered</span>
         </div>
         <div class="stat">
-          <span class="stat-number">4+</span>
-          <span class="stat-label">Enterprise Clients</span>
+          <span class="stat-number">6</span>
+          <span class="stat-label">Live Products</span>
         </div>
         <div class="stat">
           <span class="stat-number">End-to-End</span>
@@ -233,30 +270,75 @@
     <div class="container">
       <div class="section-header">
         <span class="section-tag">Our Products</span>
-        <h2>Software We Have Built</h2>
-        <p>Live products designed, built and hosted by Thinkvalley Softwares.</p>
+        <h2>Products We Build and Run</h2>
+        <p>Live products designed, built and hosted by Thinkvalley Softwares, plus products from partners we work with.</p>
+      </div>
+      <div class="product-filters" role="group" aria-label="Filter products">
+        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All <span class="chip-count">6</span></button>
+        <button type="button" class="filter-chip" data-filter="education" aria-pressed="false">Education</button>
+        <button type="button" class="filter-chip" data-filter="healthcare" aria-pressed="false">Healthcare</button>
+        <button type="button" class="filter-chip" data-filter="business" aria-pressed="false">Business</button>
       </div>
       <div class="products-grid">
-        <article class="product-card">
-          <img loading="lazy" src="brands/codeforchild.svg" alt="" class="product-logo" width="56" height="56">
+        <article class="product-card" data-category="education">
+          <div class="product-top">
+            <img loading="lazy" src="brands/codeforchild.svg" alt="" class="product-logo" width="56" height="56">
+            <span class="product-badge">Our product</span>
+          </div>
           <span class="product-type">Education · Ages 5–8</span>
           <h3>CodeForChild</h3>
           <p>A playful coding game in Hindi and English that teaches children to think like programmers: sequences, planning, loops, debugging and patterns. Kids build programs from blocks with Pip the fox, guided by a parent or teacher.</p>
-          <a href="https://code.thinkvalleysoftwares.in/" class="btn btn-primary" target="_blank" rel="noopener">Try CodeForChild ↗</a>
+          <a href="https://code.thinkvalleysoftwares.in/" class="product-link" target="_blank" rel="noopener">Try CodeForChild ↗</a>
         </article>
-        <article class="product-card">
-          <img src="img/dba-160.png" alt="" class="product-logo" width="56" height="56" loading="lazy">
+        <article class="product-card" data-category="education">
+          <div class="product-top">
+            <span class="product-mono mono-learn" aria-hidden="true">L</span>
+            <span class="product-badge">Our product</span>
+          </div>
+          <span class="product-type">Education · Online learning</span>
+          <h3>Think Valley Learn</h3>
+          <p>Our online learning platform: courses and lessons from Thinkvalley, open in any browser.</p>
+          <a href="https://learn.thinkvalleysoftwares.in/" class="product-link" target="_blank" rel="noopener">Start learning ↗</a>
+        </article>
+        <article class="product-card" data-category="healthcare">
+          <div class="product-top">
+            <span class="product-mono mono-health" aria-hidden="true">A</span>
+            <span class="product-badge">Our product</span>
+          </div>
+          <span class="product-type">Healthcare · Homeopathy</span>
+          <h3>Dr. Ayushi HomeoCare</h3>
+          <p>Online homeopathic consultations with Dr. Ayushi Kanojia (BHMS, MD Homeopathy) for children, adults and elders: individual treatment over audio or video call, with follow-up reviews.</p>
+          <a href="https://drayushihomeocare.pages.dev/" class="product-link" target="_blank" rel="noopener">Book a consultation ↗</a>
+        </article>
+        <article class="product-card is-partner" data-category="education">
+          <div class="product-top">
+            <span class="product-mono mono-english" aria-hidden="true">E</span>
+            <span class="product-badge">Partner</span>
+          </div>
+          <span class="product-type">Education · English speaking</span>
+          <h3>SpeakingEnglish.in</h3>
+          <p>Free English speaking practice with an AI voice tutor that talks with you in real time, plus a speech studio to improve pronunciation and fluency.</p>
+          <a href="https://speakingenglish.in/" class="product-link" target="_blank" rel="noopener">Practise English ↗</a>
+        </article>
+        <article class="product-card" data-category="business">
+          <div class="product-top">
+            <img src="img/dba-160.png" alt="" class="product-logo" width="56" height="56" loading="lazy">
+            <span class="product-badge">Our product</span>
+          </div>
           <span class="product-type">Legal · Associations</span>
           <h3>DBA Software</h3>
           <p>The official online portal for a District Bar Association: membership sign-up, member search and login, official notices, and information on welfare benefits and voting rights for advocates.</p>
-          <a href="https://dbaalld.thinkvalleysoftwares.in/" class="btn btn-primary" target="_blank" rel="noopener">Visit DBA Portal ↗</a>
+          <span class="product-note">Private portal for association members</span>
         </article>
-        <article class="product-card">
-          <img src="img/logo-128.png" alt="" class="product-logo" width="56" height="56" loading="lazy">
+        <article class="product-card" data-category="business">
+          <div class="product-top">
+            <img src="img/logo-128.png" alt="" class="product-logo" width="56" height="56" loading="lazy">
+            <span class="product-badge">Our product</span>
+          </div>
           <span class="product-type">Business · AI</span>
           <h3>AI Requirement Assistant</h3>
           <p>Describe your software idea, answer a few simple questions, and get professional product and system requirement documents to download as Word or PDF, ready for your development team.</p>
-          <a href="get-started.html" class="btn btn-primary">Try it free</a>
+          <a href="get-started.html" class="product-link">Try it free →</a>
         </article>
       </div>
     </div>
@@ -270,18 +352,25 @@
         <h2>Working Together</h2>
       </div>
       <div class="partners-list">
-      <a class="partner-card" href="https://dbaalld.thinkvalleysoftwares.in/" target="_blank" rel="noopener">
+      <div class="partner-card partner-static">
         <img src="img/dba-160.png" alt="" class="product-logo" width="56" height="56" loading="lazy">
         <span>
-          <strong>District Bar Association, Prayagraj ↗</strong>
+          <strong>District Bar Association, Prayagraj</strong>
           <small>The association of advocates in Prayagraj (Allahabad), Uttar Pradesh. We built and run its official online portal for members, notices and welfare information.</small>
         </span>
-      </a>
+      </div>
       <a class="partner-card" href="https://hindustanmatrimony.in/" target="_blank" rel="noopener">
         <img loading="lazy" src="brands/hindustanmatrimony.svg" alt="" class="product-logo" width="56" height="56">
         <span>
           <strong>HindustanMatrimony.in ↗</strong>
           <small>Verified Indian matrimony: selfie-checked profiles, 36-point Ashtakoot Kundli matching and private, family-first introductions.</small>
+        </span>
+      </a>
+      <a class="partner-card" href="https://speakingenglish.in/" target="_blank" rel="noopener">
+        <span class="product-mono mono-english" aria-hidden="true">E</span>
+        <span>
+          <strong>SpeakingEnglish.in ↗</strong>
+          <small>Free English speaking practice with a real-time AI voice tutor. We partner to bring spoken-English learning to more students.</small>
         </span>
       </a>
       </div>
@@ -430,7 +519,6 @@
           <img src="img/dba-160.png" alt="District Bar Association logo" class="client-logo-img" width="72" height="72" loading="lazy">
           <h4>District Bar Association</h4>
           <p>Prayagraj (Allahabad), Uttar Pradesh — case management and digitization platform</p>
-          <a href="https://dbaalld.thinkvalleysoftwares.in/" class="client-link" target="_blank" rel="noopener">Visit portal ↗</a>
         </div>
         <div class="client-card">
           <div class="client-logo-placeholder">🏢</div>
@@ -510,7 +598,7 @@
             </li>
             <li>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
-              <a href="https://www.linkedin.com/in/thinkvalley-softwares-10b510453/" target="_blank" rel="noopener me">Thinkvalley Softwares on LinkedIn ↗</a>
+              <a href="https://www.linkedin.com/in/mukesh-kumar-10b510453/" target="_blank" rel="noopener me">Mukesh Kumar, Founder, on LinkedIn ↗</a>
             </li>
           </ul>
         </div>
@@ -544,22 +632,43 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-content">
-        <div class="footer-brand">
-          <img src="img/logo-128.png" alt="Thinkvalley" class="footer-logo" width="26" height="26" loading="lazy"> Thinkvalley
-          <p>Building software that matters.</p>
+        <div class="footer-col footer-about">
+          <div class="footer-brand">
+            <img src="img/logo-128.png" alt="Thinkvalley" class="footer-logo" width="26" height="26" loading="lazy"> Thinkvalley
+          </div>
+          <p class="footer-tagline">Building software that matters. Whitefield, Bengaluru.</p>
+          <div class="footer-social" aria-label="Follow Thinkvalley">
+            <a href="https://www.linkedin.com/in/mukesh-kumar-10b510453/" target="_blank" rel="noopener me" aria-label="LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+            </a>
+            <a href="mailto:thinkvalleysoftwares@gmail.com" aria-label="Email">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/><path d="M22 6l-10 7L2 6" stroke="currentColor" stroke-width="2"/></svg>
+            </a>
+          </div>
         </div>
-        <div class="footer-links">
+        <div class="footer-col">
+          <h4>Products</h4>
+          <a href="https://code.thinkvalleysoftwares.in/" target="_blank" rel="noopener">CodeForChild</a>
+          <a href="https://learn.thinkvalleysoftwares.in/" target="_blank" rel="noopener">Think Valley Learn</a>
+          <a href="https://drayushihomeocare.pages.dev/" target="_blank" rel="noopener">Dr. Ayushi HomeoCare</a>
+          <a href="get-started.html">AI Requirement Assistant</a>
+        </div>
+        <div class="footer-col">
+          <h4>Partners</h4>
+          <a href="https://speakingenglish.in/" target="_blank" rel="noopener">SpeakingEnglish.in</a>
+          <a href="https://hindustanmatrimony.in/" target="_blank" rel="noopener">HindustanMatrimony.in</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
           <a href="#services">Services</a>
-          <a href="#products">Products</a>
           <a href="#security">Security</a>
           <a href="#process">Process</a>
           <a href="#clients">Clients</a>
           <a href="#contact">Contact</a>
-          <a href="https://www.linkedin.com/in/thinkvalley-softwares-10b510453/" target="_blank" rel="noopener me">LinkedIn</a>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2022 Thinkvalley Softwares. All rights reserved. · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p>
+        <p>&copy; 2023–2026 Thinkvalley Softwares. All rights reserved. · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p>
         <p>Cloudflare, Tailscale and Google Gemini are trademarks of their owners. We use their products; no partnership or endorsement is implied.</p>
       </div>
     </div>
