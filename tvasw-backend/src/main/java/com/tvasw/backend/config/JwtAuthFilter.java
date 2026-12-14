@@ -24,6 +24,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         this.userRepo = userRepo;
     }
 
+    // The console has its own sign-in (ConsoleAuthFilter)
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest req) {
+        return req.getRequestURI().startsWith("/api/console/");
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {

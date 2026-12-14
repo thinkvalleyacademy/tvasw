@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Dump every PostgreSQL database (and its users), encrypt it, and send it to OCI.
+# Installed to /usr/local/sbin by install-h81.sh; run by pg-backup-oci.timer.
+set -euo pipefail
+
+BACKUP_DIR=/etc/pg-backup
+METRICS=/var/lib/node-exporter-textfile/pg_backup.prom
+# shellcheck source=/dev/null
+. "$BACKUP_DIR/backup.env"
+
+write_metric() {
+    [ -d "$(dirname "$METRICS")" ] || return 0
+    {
+        echo "# HELP pg_backup_last_run_success 1 if the last PostgreSQL backup to OCI worked"
+        echo "# TYPE pg_backup_last_run_success gauge"
+        echo "pg_backup_last_run_success $1"
+        if [ "$1" = 1 ]; then
+            echo "# HELP pg_backup_last_success_timestamp_seconds Time of the last good backup"
+            echo "# TYPE pg_backup_last_success_timestamp_seconds gauge"
+            echo "pg_backup_last_success_timestamp_seconds $(date +%s)"
+            echo "# HELP pg_backup_last_size_bytes Size of the last backup as stored on OCI"
+            echo "# TYPE pg_backup_last_size_bytes gauge"
+            echo "pg_backup_last_size_bytes ${2:-0}"
+        elif [ -f "$METRICS" ]; then
+            grep -E '^pg_backup_last_(success_timestamp_seconds|size_bytes) ' "$METRICS" || true
+        fi
+    } > "$METRICS.tmp"
+    mv "$METRICS.tmp" "$METRICS"
+}
+trap 'write_metric 0' ERR
+
+# Everything (users, permissions and all databases) in one stream, compressed,
+# encrypted with the public key only, streamed straight to OCI: no copy on disk.
+reply="$(
+    runuser -u postgres -- pg_dumpall --clean --if-exists \
+        | gzip -6 \
+        | age -R "$BACKUP_DIR/age.pub" \
+        | ssh -i "$BACKUP_DIR/oci_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o UserKnownHostsFile="$BACKUP_DIR/known_hosts" -o StrictHostKeyChecking=yes \
+              -o ConnectTimeout=30 -o ServerAliveInterval=30 \
+              "$OCI_USER@$OCI_HOST" store
+)"
+echo "OCI: $reply"
+case "$reply" in
+    stored\ *) write_metric 1 "$(awk '{print $3}' <<<"$reply")" ;;
+    *) echo "Unexpected reply from OCI" >&2; write_metric 0; exit 1 ;;
+esac

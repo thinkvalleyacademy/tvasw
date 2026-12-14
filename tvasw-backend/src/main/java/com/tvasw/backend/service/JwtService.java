@@ -20,6 +20,10 @@ public class JwtService {
 
     private static final Logger log = LoggerFactory.getLogger(JwtService.class);
 
+    // Console sessions carry this audience; app tokens never do
+    private static final String CONSOLE_AUDIENCE = "console";
+    private static final long CONSOLE_EXPIRATION_MS = 12 * 60 * 60 * 1000L;
+
     private final Key key;
     private final long expirationMs;
 
@@ -47,7 +51,29 @@ public class JwtService {
     public Optional<Long> parseUserId(String token) {
         try {
             Claims claims = Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
+            if (CONSOLE_AUDIENCE.equals(claims.getAudience())) return Optional.empty();
             return Optional.of(Long.valueOf(claims.getSubject()));
+        } catch (JwtException | IllegalArgumentException ex) {
+            return Optional.empty();
+        }
+    }
+
+    public String createConsoleToken(String email) {
+        Date now = new Date();
+        return Jwts.builder()
+            .setSubject(email)
+            .setAudience(CONSOLE_AUDIENCE)
+            .setIssuedAt(now)
+            .setExpiration(new Date(now.getTime() + CONSOLE_EXPIRATION_MS))
+            .signWith(key)
+            .compact();
+    }
+
+    public Optional<String> parseConsoleEmail(String token) {
+        try {
+            Claims claims = Jwts.parserBuilder().setSigningKey(key).requireAudience(CONSOLE_AUDIENCE)
+                .build().parseClaimsJws(token).getBody();
+            return Optional.ofNullable(claims.getSubject());
         } catch (JwtException | IllegalArgumentException ex) {
             return Optional.empty();
         }

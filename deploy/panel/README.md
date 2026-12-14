@@ -2,11 +2,18 @@
 
 A web panel where each person logs in with their own Linux account:
 
-- **Clients** get a terminal, a file manager for their home folder, their own
-  services and logs, and the server's usage graphs. They can't install
-  packages, change system settings or open other users' files.
+- **Clients** get a terminal, a file manager for their home folder and their
+  own logs. They can't install packages, change system settings or open other
+  users' files.
 - **Admins** (members of the `sudo` group: `tva-pd`, `tvadev01`) can switch on
   "Administrative access" and manage everything.
+
+Clients see only **Logs, Terminal and Files**. Overview, Services, Performance,
+Accounts, Storage, Networking and Software Updates are for admins only
+(`ADMIN_ONLY_PAGES` and `CLIENT_OVERRIDE` in the script). This only tidies the
+panel: a client can still look up server details or account names in the
+Terminal (`uname -a`, `free`, `/etc/passwd`), as on any shared Linux server.
+Clients change their own password in the Terminal with `passwd`.
 
 | Server | Panel |
 |--------|-------|
@@ -46,7 +53,8 @@ The pages inside the panel keep Cockpit's own styling.
 1. Create their Linux user on the server: `sudo adduser <name>` (no sudo group).
 2. In the Tailscale policy, give their `group:client-<name>` `tcp:5090` on that
    server, next to their other ports.
-3. Send them the panel link and their username.
+3. Apply the client view: `sudo bash panel/install-cockpit.sh --users-only`.
+4. Send them the panel link and their username.
 
 ## Removing access
 

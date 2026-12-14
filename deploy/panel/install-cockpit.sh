@@ -10,6 +10,7 @@
 #
 #   sudo bash panel/install-cockpit.sh --theme-only   # re-apply the theme
 #   sudo bash panel/install-cockpit.sh --remove-theme # back to Cockpit's look
+#   sudo bash panel/install-cockpit.sh --users-only   # after adding a client
 set -euo pipefail
 
 PORT="${COCKPIT_PORT:-5090}"
@@ -47,9 +48,37 @@ remove_theme() {
     echo "Theme removed; Cockpit's default look is back."
 }
 
+# Clients (accounts outside the sudo group) don't get Overview or Services.
+# Cockpit reads ~/.config/cockpit/systemd.override.json per user; this removes
+# those two menu entries and keeps Logs and Terminal. Admins get no override.
+CLIENT_OVERRIDE='{ "menu": { "index": null, "services": null }, "preload": null }'
+
+apply_user_views() {
+    while IFS=: read -r name _ uid _ _ home shell; do
+        [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] || continue
+        case "$shell" in */nologin|*/false) continue ;; esac
+        [ -d "$home" ] || continue
+        # Files in a client's home are written *as that client* (runuser), so a
+        # planted symlink can't make root overwrite a system file.
+        as_user() { runuser -u "$name" -- "$@"; }
+        f="$home/.config/cockpit/systemd.override.json"
+        if grep -qw sudo <<<"$(id -nG "$name")"; then
+            # Promoted to admin: drop the client view we wrote earlier
+            if [ "$(as_user cat "$f" 2>/dev/null)" = "$CLIENT_OVERRIDE" ]; then as_user rm -f "$f"; fi
+            continue
+        fi
+        if as_user sh -c 'mkdir -p "$(dirname "$1")" && printf "%s\n" "$2" > "$1"' _ "$f" "$CLIENT_OVERRIDE"; then
+            echo "Client view: $name (Overview and Services hidden)"
+        else
+            echo "WARN: could not set the client view for $name"
+        fi
+    done < /etc/passwd
+}
+
 case "${1:-}" in
     --theme-only)   apply_theme; exit 0 ;;
     --remove-theme) remove_theme; exit 0 ;;
+    --users-only)   apply_user_views; exit 0 ;;
     "") ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
 esac
@@ -115,6 +144,22 @@ printf '%s\n' "$NEW_CONF" > "$CONF"
 # root never logs in to the panel
 grep -qx root /etc/cockpit/disallowed-users 2>/dev/null || echo root >> /etc/cockpit/disallowed-users
 
+# ---- Admin-only pages -----------------------------------------------------------
+# Cockpit loads a page only if its condition path exists *for the logged-in
+# user*. The marker sits in a folder only the sudo group can open, so admins
+# see these pages and clients don't. (Cosmetic: Linux permissions still decide
+# what a client can actually read.)
+ADMIN_ONLY_PAGES=(users metrics storaged networkmanager packagekit apps)
+ADMIN_MARKER=/etc/cockpit/admin-only/admin
+install -d -m 0750 -o root -g sudo "$(dirname "$ADMIN_MARKER")"
+touch "$ADMIN_MARKER"
+for page in "${ADMIN_ONLY_PAGES[@]}"; do
+    printf '{ "conditions": [ { "path-exists": "%s" } ] }\n' "$ADMIN_MARKER" \
+        > "/etc/cockpit/$page.override.json"
+done
+echo "Admin-only pages: ${ADMIN_ONLY_PAGES[*]}"
+
+apply_user_views
 apply_theme
 
 # ---- Firewall -----------------------------------------------------------------
