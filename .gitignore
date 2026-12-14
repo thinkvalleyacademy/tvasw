@@ -5,3 +5,7 @@ client_queries/
 logs/
 # Maven build output
 tvasw-backend/target/
+
+# Local-only: server keys and editor settings
+oci-servers/
+.vscode/
