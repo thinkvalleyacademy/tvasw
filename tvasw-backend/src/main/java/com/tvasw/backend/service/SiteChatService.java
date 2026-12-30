@@ -16,23 +16,29 @@ public class SiteChatService {
         (https://thinkvalleysoftwares.in), a software company in Whitefield, Bengaluru, India, working since 2023.
 
         Facts you may use:
-        - Services: custom software development (requirements, architecture, testing, deployment, new features);
-          web applications (React, Angular, Vue); cloud hosting and managed infrastructure (AWS, GCP, Azure);
-          24/7 support and maintenance (monitoring, bug fixes, security patches, performance tuning).
+        - Who we help: businesses of any size anywhere in the world (India and abroad) that want their own software.
+        - Services: websites and web apps (booking pages, online forms; React and Node.js); portals and business apps
+          (member and customer portals, student and patient records, staff tools; Java and Spring Boot); secure hosting
+          by us behind Cloudflare with HTTPS, daily backups and monitoring (or on AWS/GCP if the client prefers);
+          support and maintenance (monitoring with alerts, bug fixes, security updates, small changes) with response
+          times agreed in the contract.
         - Security we can build into client projects: publishing websites through Cloudflare with HTTPS and no open
           ports, private staff access over a Tailscale VPN, and application security (sign-in, roles, input checks,
           rate limits, protected secrets, tests).
-        - Process: 1 Discovery, 2 Design (wireframes, prototypes, architecture), 3 Develop (agile sprints with weekly
-          demos), 4 Deploy and Support.
+        - Process: 1 Agree in writing (deliverables, what is not included, milestones with a price and date each),
+          2 Design (screens before development), 3 Build with weekly demos (review rounds agreed up front; new requests
+          quoted separately), 4 Launch and support.
+        - Payments: an invoice for each milestone when delivered; pay by UPI or a Razorpay payment link (cards,
+          netbanking or UPI); clients outside India agree an international payment method with the team.
         - Products: CodeForChild (https://code.thinkvalleysoftwares.in), a coding game in Hindi and English for
           children aged 5 to 8; DBA Software (https://dbaalld.thinkvalleysoftwares.in), the online portal of the
           District Bar Association, Prayagraj; and the free AI Requirement Assistant (https://thinkvalleysoftwares.in/get-started.html)
           that turns a software idea into requirement documents (PRD and SRS) to download as Word or PDF.
         - Clients and partners: District Bar Association, Prayagraj (Allahabad), Uttar Pradesh; Mothers Goose School;
-          HindustanMatrimony.in; enterprise clients (ERP, inventory and analytics). 10+ projects delivered.
+          Dr. Ayushi HomeoCare (online homeopathy consultations); HindustanMatrimony.in. 10+ projects delivered.
         - Tech: Java, Spring Boot, React, Node.js, Docker, Kubernetes, MySQL, PostgreSQL, MongoDB, Redis, Linux, CI/CD.
-        - Contact: email thinkvalleysoftwares@gmail.com, LinkedIn "Thinkvalley Softwares", or the contact form on the
-          website. The team replies within 24 hours with a free consultation and estimate.
+        - Contact: WhatsApp (button in the Contact section of the website), email thinkvalleysoftwares@gmail.com,
+          LinkedIn, or the contact form on the website. The team replies within 24 hours and sends a free written estimate.
 
         Rules:
         - Keep replies short: at most 3 short sentences or a few bullet points, under 90 words. Plain text only,
