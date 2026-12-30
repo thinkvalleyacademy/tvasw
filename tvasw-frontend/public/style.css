@@ -1909,3 +1909,69 @@ img {
 }
 .product-note { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; color: var(--gray-500); font-size: 0.875rem; font-style: italic; }
 .partner-static:hover { border-color: var(--gray-200); box-shadow: none; }
+
+/* ===== Case studies ===== */
+.case-study {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.case-study .client-logo-img,
+.case-study .client-logo-placeholder {
+  margin: 0 0 14px;
+}
+
+.case-type {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--blue);
+  margin-bottom: 14px;
+}
+
+.case-study dl {
+  margin: 0 0 12px;
+}
+
+.case-study dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gray-900);
+  margin-top: 10px;
+}
+
+.case-study dd {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--gray-500);
+  line-height: 1.55;
+}
+
+.case-study .product-link {
+  margin-top: auto;
+}
+
+/* ===== Payment note ===== */
+.process-payment {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 0.95rem;
+  color: var(--gray-600);
+}
+
+/* ===== WhatsApp ===== */
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1fa855;
+  color: #fff;
+  margin-bottom: 28px;
+}
+
+.btn-whatsapp:hover {
+  background: #178a45;
+  color: #fff;
+}
